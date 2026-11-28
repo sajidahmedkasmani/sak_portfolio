@@ -1,0 +1,53 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "mysql"
+  // url line yahan se hata dein
+}
+
+
+model Profile {
+  id        Int      @id @default(autoincrement())
+  name      String
+  role      String
+  tagline   String
+  email     String
+  location  String
+  github    String?
+  linkedin  String?
+  twitter   String?
+  resume    String?
+  updatedAt DateTime @updatedAt
+}
+
+model Skill {
+  id        Int      @id @default(autoincrement())
+  category  String
+  name      String
+  order     Int      @default(0)
+}
+
+model Project {
+  id          Int      @id @default(autoincrement())
+  title       String
+  description String
+  tech        String   // String[] se String mein badal dein, comma se separate karke store karein
+  github      String?
+  live        String?
+  image       String?
+  featured    Boolean  @default(false)
+  order       Int      @default(0)
+  createdAt   DateTime @default(now())
+}
+
+model Experience {
+  id          Int      @id @default(autoincrement())
+  role        String
+  company     String
+  period      String
+  description String
+  order       Int      @default(0)
+}
