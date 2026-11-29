@@ -1,5 +1,4 @@
 // Saare social platforms ek jagah. Naya platform: yahan ek line + DB mein ek column.
-// `key` = Profile table ka column name.
 export const PLATFORMS = [
   { key: "instagram", label: "Instagram", placeholder: "https://instagram.com/yourhandle" },
   { key: "youtube", label: "YouTube", placeholder: "https://youtube.com/@yourchannel" },

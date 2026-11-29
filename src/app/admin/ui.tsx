@@ -1,43 +1,52 @@
 import type { ReactNode } from "react";
 
-export const inputCls =
-  "w-full px-4 py-3 rounded-xl bg-white border-2 pf-line text-[15px] placeholder:text-[color:#9aa4b5] focus:outline-none focus:border-[color:var(--accent)] transition-colors";
+export type F = {
+  name: string; label: string;
+  kind?: "text" | "number" | "area" | "select" | "check";
+  options?: [string, string][]; placeholder?: string; hint?: string; wide?: boolean; required?: boolean;
+};
 
-type FieldProps = { label: string; name: string; defaultValue?: any; placeholder?: string; type?: string; hint?: string; required?: boolean; className?: string };
-
-export function Field({ label, name, defaultValue, placeholder, type = "text", hint, required, className = "" }: FieldProps) {
+export function FieldBy({ f, value }: { f: F; value?: any }) {
+  const wrap = f.wide ? "sm:col-span-2" : "";
+  if (f.kind === "check") {
+    return (
+      <label className={`flex items-center gap-3 pt-8 font-medium cursor-pointer ${wrap}`}>
+        <input type="checkbox" name={f.name} defaultChecked={!!value} className="adm-check" /> {f.label}
+      </label>
+    );
+  }
   return (
-    <label className={`block ${className}`}>
-      <span className="block text-sm font-semibold mb-1.5">{label}</span>
-      <input type={type} name={name} defaultValue={defaultValue ?? ""} placeholder={placeholder} required={required} className={inputCls} />
-      {hint && <span className="block text-xs pf-muted mt-1.5">{hint}</span>}
+    <label className={`block ${wrap}`}>
+      <span className="flex items-center justify-between gap-3 mb-2">
+        <span className="text-sm font-semibold">{f.label}</span>
+        <code className="adm-col">{f.name}</code>
+      </span>
+      {f.kind === "area" ? (
+        <textarea name={f.name} defaultValue={value ?? ""} placeholder={f.placeholder} required={f.required} rows={3} className="adm-input resize-y" />
+      ) : f.kind === "select" ? (
+        <select name={f.name} defaultValue={value ?? f.options?.[0]?.[0]} className="adm-input">
+          {f.options?.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+        </select>
+      ) : (
+        <input type={f.kind === "number" ? "number" : "text"} name={f.name} defaultValue={value ?? (f.kind === "number" ? 0 : "")} placeholder={f.placeholder} required={f.required} className="adm-input" />
+      )}
+      {f.hint && <span className="block text-xs adm-dim mt-2 leading-relaxed">{f.hint}</span>}
     </label>
   );
 }
 
-export function Area({ label, name, defaultValue, placeholder, hint, required, rows = 3, className = "" }: Omit<FieldProps, "type"> & { rows?: number }) {
-  return (
-    <label className={`block ${className}`}>
-      <span className="block text-sm font-semibold mb-1.5">{label}</span>
-      <textarea name={name} defaultValue={defaultValue ?? ""} placeholder={placeholder} required={required} rows={rows} className={`${inputCls} resize-y`} />
-      {hint && <span className="block text-xs pf-muted mt-1.5">{hint}</span>}
-    </label>
-  );
-}
+export const Field = ({ label, name, defaultValue, ...r }: { label: string; name: string; defaultValue?: any; placeholder?: string; hint?: string; wide?: boolean; required?: boolean; kind?: F["kind"] }) =>
+  <FieldBy f={{ name, label, ...r }} value={defaultValue} />;
 
 export function Save({ children }: { children: ReactNode }) {
-  return (
-    <button type="submit" className="pf-btn pf-accent-bg text-white font-semibold px-6 py-3 rounded-xl hover:opacity-90">
-      {children}
-    </button>
-  );
+  return <button type="submit" className="adm-btn adm-btn-primary">{children}</button>;
 }
 
-export function Card({ title, note, children }: { title: string; note?: string; children: ReactNode }) {
+export function Card({ title, note, children, delay = 0 }: { title: string; note?: string; children: ReactNode; delay?: number }) {
   return (
-    <section className="pf-surface border pf-line rounded-2xl p-6 md:p-8">
+    <section className="adm-glass adm-in p-6 md:p-8" style={{ ["--d" as any]: `${delay}s` }}>
       <h2 className="pf-display font-bold text-2xl">{title}</h2>
-      {note && <p className="pf-muted mt-1.5 max-w-xl">{note}</p>}
+      {note && <p className="adm-dim mt-1.5 max-w-xl leading-relaxed">{note}</p>}
       <div className="mt-6">{children}</div>
     </section>
   );

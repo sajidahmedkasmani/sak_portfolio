@@ -1,67 +1,75 @@
 import { ArrowDown } from "lucide-react";
 import { getSocials } from "@/lib/socials";
+import SocialIcon from "@/lib/SocialIcon";
+import RoleRotator from "./RoleRotator";
 
-export default function Hero({ profile }: { profile: any }) {
+export default function Hero({ profile, skills }: { profile: any; skills: any[] }) {
   const name: string = profile.name || "";
-  const socials = getSocials(profile, ["instagram", "youtube", "linkedin"]);
+  const socials = getSocials(profile, ["instagram", "youtube", "linkedin", "github"]);
+  const tech = skills.length ? skills.map((s) => s.name) : ["Next.js", "Python", "Machine Learning", "Agentic AI", "MySQL", "Marketing"];
+  const loop = [...tech, ...tech];
 
   return (
-    <section id="top" className="pt-32 pb-20 md:pt-40 md:pb-28 px-6">
-      <div className="max-w-6xl mx-auto grid lg:grid-cols-[1.35fr_1fr] gap-14 lg:gap-20 items-center">
-        <div>
-          <h1 className="pf-display pf-rise font-extrabold text-6xl sm:text-7xl xl:text-8xl leading-[0.95]" style={{ ["--d" as any]: "0s" }}>
+    <section id="top" className="pf-ink-bg pf-grain relative overflow-hidden pt-32 md:pt-40">
+      {/* soft background light */}
+      <div aria-hidden="true" className="pf-drift absolute -top-32 -right-24 w-[34rem] h-[34rem] rounded-full bg-[color:var(--accent)] opacity-25 blur-[120px]" />
+      <div aria-hidden="true" className="pf-drift absolute bottom-10 -left-40 w-[26rem] h-[26rem] rounded-full bg-[color:var(--sand)] opacity-10 blur-[110px]" style={{ animationDelay: "-9s" }} />
+
+      <div className="relative max-w-6xl mx-auto px-6 grid lg:grid-cols-[1.25fr_1fr] gap-10 lg:gap-16 items-end">
+        <div className="pb-10 lg:pb-24">
+          <p className="pf-rise text-lg md:text-xl pf-dim" style={{ ["--d" as any]: "0s" }}>Hi, I&apos;m</p>
+          <h1 className="pf-display pf-rise font-extrabold text-6xl sm:text-7xl xl:text-[6.5rem] leading-[0.92] mt-2" style={{ ["--d" as any]: ".08s" }}>
             {name}
           </h1>
-
-          <p className="pf-rise pf-muted text-xl md:text-2xl leading-relaxed mt-8 max-w-xl" style={{ ["--d" as any]: ".12s" }}>
-            {profile.tagline ||
-              "Full-stack developer and data scientist building agentic AI systems, running two businesses, and sharing the journey online."}
+          <p className="pf-display pf-rise font-semibold text-2xl md:text-4xl mt-6" style={{ ["--d" as any]: ".2s" }}>
+            <RoleRotator />
+          </p>
+          <p className="pf-rise pf-dim text-lg md:text-xl leading-relaxed mt-6 max-w-xl" style={{ ["--d" as any]: ".3s" }}>
+            {profile.tagline || "I build web products, train ML models, create AI agents, and run two businesses while sharing the journey online."}
           </p>
 
-          <div className="pf-rise flex flex-wrap gap-3 mt-10" style={{ ["--d" as any]: ".24s" }}>
-            <a href="#projects" className="pf-btn pf-accent-bg text-white font-semibold px-7 py-3.5 rounded-full hover:opacity-90 inline-flex items-center gap-2">
+          <div className="pf-rise flex flex-wrap items-center gap-3 mt-10" style={{ ["--d" as any]: ".4s" }}>
+            <a href="#projects" className="pf-btn pf-accent-bg text-white font-semibold px-7 py-3.5 rounded-full inline-flex items-center gap-2 hover:shadow-[0_10px_30px_-8px_var(--accent)]">
               See my work <ArrowDown size={18} />
             </a>
-            <a href="#contact" className="pf-btn font-semibold px-7 py-3.5 rounded-full border-2 pf-line hover:bg-white">
-              Get in touch
-            </a>
-          </div>
-
-          {socials.length > 0 && (
-            <p className="pf-rise mt-10 text-[15px] pf-muted" style={{ ["--d" as any]: ".36s" }}>
-              <span className="pf-ink font-semibold">2K+ people follow along</span> on{" "}
-              {socials.map((s, i) => (
-                <span key={s.label}>
-                  <a href={s.href} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4 decoration-[color:var(--line)] hover:decoration-[color:var(--accent)] pf-ink">
-                    {s.label}
+            <a href="#contact" className="pf-btn font-semibold px-7 py-3.5 rounded-full border border-white/25 hover:bg-white/10">Get in touch</a>
+            <ul className="flex items-center gap-2 ml-1">
+              {socials.map((s) => (
+                <li key={s.key}>
+                  <a href={s.href} target="_blank" rel="noopener noreferrer" aria-label={s.label} className="pf-btn w-11 h-11 rounded-full border border-white/20 flex items-center justify-center text-white/80 hover:text-white hover:bg-white/10">
+                    <SocialIcon name={s.key} size={18} />
                   </a>
-                  {i < socials.length - 2 ? ", " : i === socials.length - 2 ? " and " : ""}
-                </span>
+                </li>
               ))}
-              .
-            </p>
-          )}
+            </ul>
+          </div>
         </div>
 
-        {/* Portrait panel: profile.image ho to photo, warna initials */}
-        <div className="pf-rise relative" style={{ ["--d" as any]: ".2s" }}>
-          <div className="pf-accent-bg rounded-[2rem] aspect-[4/5] overflow-hidden relative">
-            {/* Image DB ke profile.image se aati hai; na ho to /profile.webp (public folder) */}
+        {/* Portrait in an arch */}
+        <div className="pf-rise relative mx-auto w-full max-w-sm lg:max-w-none" style={{ ["--d" as any]: ".15s" }}>
+          <div aria-hidden="true" className="absolute inset-x-6 top-6 bottom-0 rounded-t-[999px] border border-white/15" />
+          <div className="relative aspect-[4/5] rounded-t-[999px] overflow-hidden bg-gradient-to-b from-[#2a44c9] via-[#2037a8] to-[#16256f]">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={profile.image || "/profile.webp"}
-              alt={name}
-              className="absolute inset-0 w-full h-full object-cover object-bottom"
-              fetchPriority="high"
-            />
+            <img src={profile.image || "/profile.webp"} alt={name} fetchPriority="high" className="absolute inset-0 w-full h-full object-cover object-bottom" />
           </div>
-          <ul className="absolute -bottom-6 left-4 right-4 sm:left-8 sm:right-8 bg-white rounded-2xl border pf-line px-6 py-5 shadow-[0_12px_30px_-12px_rgba(15,26,43,0.25)] grid grid-cols-2 gap-y-2 gap-x-4 text-sm font-semibold">
-            <li>Full-stack developer</li>
-            <li>Data scientist</li>
-            <li>Agentic AI</li>
-            <li>Founder &amp; marketer</li>
-          </ul>
+          <div className="pf-float absolute left-0 sm:-left-6 top-[38%] rounded-2xl bg-white text-[color:var(--ink)] px-4 py-3 shadow-xl" style={{ ["--d" as any]: "0s" }}>
+            <p className="pf-display font-extrabold text-2xl leading-none">2K+</p>
+            <p className="text-xs pf-muted mt-1">community online</p>
+          </div>
+          <div className="pf-float absolute right-0 sm:-right-4 top-[62%] rounded-2xl bg-white text-[color:var(--ink)] px-4 py-3 shadow-xl" style={{ ["--d" as any]: "-3s" }}>
+            <p className="pf-display font-extrabold text-2xl leading-none">2</p>
+            <p className="text-xs pf-muted mt-1">businesses running</p>
+          </div>
         </div>
+      </div>
+
+      {/* Tech marquee */}
+      <div className="pf-marquee-wrap relative border-t pf-line-dark overflow-hidden py-5" aria-hidden="true">
+        <ul className="pf-marquee flex gap-10 whitespace-nowrap">
+          {loop.map((t, i) => (
+            <li key={i} className="pf-display font-semibold text-xl pf-dim flex items-center gap-10">{t}<span className="pf-sand">✦</span></li>
+          ))}
+        </ul>
       </div>
     </section>
   );

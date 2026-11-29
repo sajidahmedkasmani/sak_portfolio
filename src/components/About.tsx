@@ -1,36 +1,34 @@
-// TODO: stats ke numbers apne asli numbers se badal dein
-const stats = [
-  { value: "2K+", label: "followers across Instagram, YouTube and LinkedIn" },
-  { value: "3+", label: "years of writing production code" },
-  { value: "10+", label: "projects shipped and deployed" },
-  { value: "2", label: "businesses built and running" },
-];
+import Reveal from "./Reveal";
+import CountUp from "./CountUp";
 
-export default function About({ profile }: { profile: any }) {
+export default function About({ profile, projects, skills }: { profile: any; projects: number; skills: number }) {
+  const stats = [
+    { to: 2, suffix: "K+", label: "People following along across platforms" },
+    { to: 2, suffix: "", label: "Businesses built and running" },
+    { to: projects, suffix: "", label: "Projects in web, data and ML" },
+    { to: skills, suffix: "", label: "Tools and technologies" },
+  ];
+
   return (
-    <section id="about" className="py-24 md:py-32 px-6 pf-surface border-y pf-line">
-      <div className="max-w-6xl mx-auto grid md:grid-cols-2 gap-14 md:gap-24">
-        <div>
-          <h2 className="pf-display font-bold text-4xl md:text-5xl leading-[1.05]">
-            I build software, read data, and run businesses.
+    <section id="about" className="px-6 py-24 md:py-36">
+      <div className="max-w-6xl mx-auto grid lg:grid-cols-[1.1fr_1fr] gap-14 lg:gap-24 items-center">
+        <Reveal>
+          <h2 className="pf-display font-extrabold text-5xl md:text-7xl leading-[0.98]">
+            Who is <span className="pf-accent">{profile.name}</span>?
           </h2>
-          <div className="mt-8 space-y-5 text-lg leading-relaxed pf-muted max-w-xl">
-            <p>
-              {profile.bio ||
-                "I started with a single line of code and kept going: full-stack apps, machine learning models, and now agentic AI systems that do real work."}
-            </p>
-            <p>
-              Alongside engineering, I market and grow my own ventures and share what I learn on YouTube, Instagram and LinkedIn, so the people who follow along see the whole process, not just the result.
-            </p>
-          </div>
-        </div>
+          <p className="pf-muted text-lg md:text-xl leading-relaxed mt-8 max-w-xl">
+            {profile.bio || "Write your story in the admin panel (Profile > About). A few honest lines about where you started, what you build, and what drives you."}
+          </p>
+        </Reveal>
 
-        <dl className="self-center">
-          {stats.map((s) => (
-            <div key={s.value} className="flex items-baseline gap-6 py-6 border-t pf-line last:border-b">
-              <dt className="pf-display pf-accent font-extrabold text-5xl md:text-6xl w-32 shrink-0">{s.value}</dt>
-              <dd className="pf-muted text-base md:text-lg">{s.label}</dd>
-            </div>
+        <dl className="grid grid-cols-2 gap-4">
+          {stats.map((s, i) => (
+            <Reveal key={s.label} delay={i * 0.08}>
+              <div className={`pf-lift rounded-3xl p-6 md:p-7 h-full ${i === 0 ? "pf-ink-bg" : "pf-surface border pf-line"}`}>
+                <dt className={`pf-display font-extrabold text-5xl md:text-6xl ${i === 0 ? "pf-sand" : "pf-accent"}`}><CountUp to={s.to} suffix={s.suffix} /></dt>
+                <dd className={`mt-3 text-sm md:text-base ${i === 0 ? "pf-dim" : "pf-muted"}`}>{s.label}</dd>
+              </div>
+            </Reveal>
           ))}
         </dl>
       </div>

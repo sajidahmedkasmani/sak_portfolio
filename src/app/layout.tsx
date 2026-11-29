@@ -5,10 +5,9 @@ import "./globals.css";
 const display = Bricolage_Grotesque({ subsets: ["latin"], variable: "--font-display", weight: ["500", "600", "700", "800"] });
 const body = Figtree({ subsets: ["latin"], variable: "--font-body" });
 
-// TODO: apna naam / description yahan likhein
 export const metadata: Metadata = {
-  title: "Full-stack developer, data scientist & AI builder",
-  description: "Portfolio, projects and ventures.",
+  title: "Sajid Ahmed Kasmani | Full-stack developer, data scientist & AI builder",
+  description: "Full-stack developer, data scientist and agentic AI builder. Projects, businesses and the journey so far.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

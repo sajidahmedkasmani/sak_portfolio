@@ -10,7 +10,6 @@ const str = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
 const num = (f: FormData, k: string) => Number.parseInt(String(f.get(k) ?? "0"), 10) || 0;
 const link = (v: string) => (!v ? null : /^https?:\/\//i.test(v) ? v : `https://${v}`);
 
-// Har change ke baad: site refresh + admin par "Saved" message
 function done(tab: string): never {
   revalidatePath("/");
   revalidatePath("/admin");
@@ -23,16 +22,15 @@ export async function login(formData: FormData) {
     await startSession();
     redirect("/admin");
   }
-  await new Promise((r) => setTimeout(r, 800)); // brute-force ko slow karne ke liye
+  await new Promise((r) => setTimeout(r, 800));
   redirect("/admin/login?error=1");
 }
-
 export async function logout() {
   await endSession();
   redirect("/admin/login");
 }
 
-/* ---------- PROFILE ---------- */
+/* ---------- PROFILE + SOCIALS ---------- */
 export async function updateProfile(f: FormData) {
   await requireAuth();
   await pool.query(
@@ -41,74 +39,53 @@ export async function updateProfile(f: FormData) {
   );
   done("profile");
 }
-
-/* ---------- SOCIAL LINKS ---------- */
 export async function updateSocials(f: FormData) {
   await requireAuth();
-  const cols = PLATFORMS.map((p) => `\`${p.key}\`=?`).join(", "); // keys constant list se aati hain, user input se nahi
+  const cols = PLATFORMS.map((p) => `\`${p.key}\`=?`).join(", "); // keys constant list se
   await pool.query(`UPDATE Profile SET ${cols} WHERE id=1`, PLATFORMS.map((p) => link(str(f, p.key))));
   done("social");
 }
 
-/* ---------- SKILLS ---------- */
-export async function addSkill(f: FormData) {
+/* ---------- BUSINESS ---------- */
+export async function updateBusiness(f: FormData) {
   await requireAuth();
-  await pool.query("INSERT INTO Skill (category, name, `order`) VALUES (?, ?, ?)", [str(f, "category"), str(f, "name"), num(f, "order")]);
-  done("skills");
-}
-export async function updateSkill(f: FormData) {
-  await requireAuth();
-  await pool.query("UPDATE Skill SET category=?, name=?, `order`=? WHERE id=?", [str(f, "category"), str(f, "name"), num(f, "order"), num(f, "id")]);
-  done("skills");
-}
-export async function deleteSkill(f: FormData) {
-  await requireAuth();
-  await pool.query("DELETE FROM Skill WHERE id=?", [num(f, "id")]);
-  done("skills");
+  await pool.query("UPDATE Business SET name=?, tagline=?, url=?, feed_url=? WHERE id=?", [str(f, "name"), str(f, "tagline"), link(str(f, "url")), link(str(f, "feed_url")), num(f, "id")]);
+  done("businesses");
 }
 
-/* ---------- PROJECTS ---------- */
-export async function addProject(f: FormData) {
+/* ---------- GENERIC ADD / EDIT / DELETE (whitelisted tables) ---------- */
+type Cfg = { tab: string; cols: string[]; ints?: string[]; urls?: string[]; bools?: string[] };
+const TABLES: Record<string, Cfg> = {
+  Education: { tab: "education", cols: ["type", "title", "detail", "period", "order"], ints: ["order"] },
+  Skill: { tab: "skills", cols: ["category", "name", "order"], ints: ["order"] },
+  Project: { tab: "projects", cols: ["title", "category", "tech", "live", "github", "description", "featured", "order"], ints: ["order"], urls: ["live", "github"], bools: ["featured"] },
+  Product: { tab: "businesses", cols: ["business_id", "name", "price", "image", "url", "order"], ints: ["order", "business_id"], urls: ["url"] },
+  Gallery: { tab: "gallery", cols: ["type", "src", "caption", "order"], ints: ["order"] },
+};
+const cfgFor = (t: string) => { if (!Object.prototype.hasOwnProperty.call(TABLES, t)) throw new Error("Unknown table"); return TABLES[t]; };
+
+export async function saveItem(f: FormData) {
   await requireAuth();
-  await pool.query(
-    "INSERT INTO Project (title, description, tech, github, live, featured, `order`) VALUES (?, ?, ?, ?, ?, ?, ?)",
-    [str(f, "title"), str(f, "description"), str(f, "tech"), link(str(f, "github")), link(str(f, "live")), f.get("featured") ? 1 : 0, num(f, "order")]
-  );
-  done("projects");
-}
-export async function updateProject(f: FormData) {
-  await requireAuth();
-  await pool.query(
-    "UPDATE Project SET title=?, description=?, tech=?, github=?, live=?, featured=?, `order`=? WHERE id=?",
-    [str(f, "title"), str(f, "description"), str(f, "tech"), link(str(f, "github")), link(str(f, "live")), f.get("featured") ? 1 : 0, num(f, "order"), num(f, "id")]
-  );
-  done("projects");
-}
-export async function deleteProject(f: FormData) {
-  await requireAuth();
-  await pool.query("DELETE FROM Project WHERE id=?", [num(f, "id")]);
-  done("projects");
+  const table = str(f, "_table");
+  const c = cfgFor(table);
+  const vals = c.cols.map((k) => c.ints?.includes(k) ? num(f, k) : c.bools?.includes(k) ? (f.get(k) ? 1 : 0) : c.urls?.includes(k) ? link(str(f, k)) : str(f, k));
+  const id = num(f, "id");
+  if (id) {
+    await pool.query(`UPDATE \`${table}\` SET ${c.cols.map((k) => `\`${k}\`=?`).join(", ")} WHERE id=?`, [...vals, id]);
+  } else {
+    await pool.query(`INSERT INTO \`${table}\` (${c.cols.map((k) => `\`${k}\``).join(", ")}) VALUES (${c.cols.map(() => "?").join(", ")})`, vals);
+  }
+  done(c.tab);
 }
 
-/* ---------- EXPERIENCE ---------- */
-export async function addExperience(f: FormData) {
+export async function deleteItem(f: FormData) {
   await requireAuth();
-  await pool.query(
-    "INSERT INTO Experience (role, company, period, description, `order`) VALUES (?, ?, ?, ?, ?)",
-    [str(f, "role"), str(f, "company"), str(f, "period"), str(f, "description"), num(f, "order")]
-  );
-  done("experience");
-}
-export async function updateExperience(f: FormData) {
-  await requireAuth();
-  await pool.query(
-    "UPDATE Experience SET role=?, company=?, period=?, description=?, `order`=? WHERE id=?",
-    [str(f, "role"), str(f, "company"), str(f, "period"), str(f, "description"), num(f, "order"), num(f, "id")]
-  );
-  done("experience");
-}
-export async function deleteExperience(f: FormData) {
-  await requireAuth();
-  await pool.query("DELETE FROM Experience WHERE id=?", [num(f, "id")]);
-  done("experience");
+  const table = str(f, "_table");
+  if (table === "Message") {
+    await pool.query("DELETE FROM Message WHERE id=?", [num(f, "id")]);
+    done("messages");
+  }
+  const c = cfgFor(table);
+  await pool.query(`DELETE FROM \`${table}\` WHERE id=?`, [num(f, "id")]);
+  done(c.tab);
 }

@@ -7,13 +7,8 @@ export default function DeleteButton({ action, label = "Delete", message = "Dele
   message?: string;
 }) {
   return (
-    <button
-      type="submit"
-      formAction={action}
-      formNoValidate
-      onClick={(e) => { if (!confirm(message)) e.preventDefault(); }}
-      className="px-4 py-3 rounded-xl text-sm font-semibold text-red-700 hover:bg-red-50 transition-colors"
-    >
+    <button type="submit" formAction={action} formNoValidate className="adm-btn adm-btn-danger"
+      onClick={(e) => { if (!confirm(message)) e.preventDefault(); }}>
       {label}
     </button>
   );
