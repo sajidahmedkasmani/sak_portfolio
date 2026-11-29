@@ -202,7 +202,19 @@ export default async function AdminDashboard({ searchParams }: { searchParams: P
             </Card>
           )}
 
-          {tab === "education" && <Collection table="Education" title="Education & courses" note="School/college wali entries 'Education' mein, courses 'Course / training' mein." fields={EDU} items={education} heading={(i) => i.title} sub={(i) => `${i.type} · ${i.detail ?? ""} ${i.period ?? ""}`} />}
+          {tab === "education" && (
+            <Collection 
+              table="Education" 
+              title="Education & courses" 
+              note="School/college wali entries 'Education' mein, courses 'Course / training' mein." 
+              fields={EDU} 
+              items={education} 
+              heading={(i) => i.title} 
+              sub={(i) => i.type + " · " + (i.detail ?? "") + " " + (i.period ?? "")} 
+            />
+          )}
+          
+          
           {tab === "skills" && <Collection table="Skill" title="Skills" fields={SKILL} items={skills} heading={(i) => i.name} sub={(i) => i.category} />}
           {tab === "projects" && <Collection table="Project" title="Projects" fields={PROJECT} items={projects} heading={(i) => i.title} sub={(i) => `${i.category ?? "web"} · ${i.tech}`} />}
           {tab === "gallery" && <Collection table="Gallery" title="Gallery" note="Nayi photo ya video add karte hi carousel mein aa jati hai." fields={GALLERY} items={gallery} heading={(i) => i.caption || i.src} sub={(i) => `${i.type} · ${i.src}`} />}
