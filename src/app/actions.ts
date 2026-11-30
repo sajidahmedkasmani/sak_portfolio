@@ -89,3 +89,32 @@ export async function deleteItem(f: FormData) {
   await pool.query(`DELETE FROM \`${table}\` WHERE id=?`, [num(f, "id")]);
   done(c.tab);
 }
+
+
+/* ---------- CONTACT FORM (FOR FOOTER) ---------- */
+export type ContactState = {
+  success: boolean;
+  message: string;
+} | null;
+
+export async function sendMessage(prevState: ContactState, formData: FormData): Promise<ContactState> {
+  const name = str(formData, "name");
+  const email = str(formData, "email");
+  const message = str(formData, "message");
+
+  if (!name || !email || !message) {
+    return { success: false, message: "Please fill all fields." };
+  }
+
+  try {
+    await pool.query(
+      "INSERT INTO Message (name, email, message) VALUES (?, ?, ?)",
+      [name, email, message]
+    );
+    revalidatePath("/admin?tab=messages");
+    return { success: true, message: "Message sent successfully!" };
+  } catch (error) {
+    console.error("Contact error:", error);
+    return { success: false, message: "Failed to send message. Try again." };
+  }
+}
