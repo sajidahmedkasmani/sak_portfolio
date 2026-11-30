@@ -93,8 +93,8 @@ export async function deleteItem(f: FormData) {
 
 /* ---------- CONTACT FORM (FOR FOOTER) ---------- */
 export type ContactState = {
-  success: boolean;
-  message: string;
+  ok?: boolean;
+  error?: string;
 } | null;
 
 export async function sendMessage(prevState: ContactState, formData: FormData): Promise<ContactState> {
@@ -103,7 +103,7 @@ export async function sendMessage(prevState: ContactState, formData: FormData): 
   const message = str(formData, "message");
 
   if (!name || !email || !message) {
-    return { success: false, message: "Please fill all fields." };
+    return { error: "Please fill all fields." };
   }
 
   try {
@@ -112,9 +112,9 @@ export async function sendMessage(prevState: ContactState, formData: FormData): 
       [name, email, message]
     );
     revalidatePath("/admin?tab=messages");
-    return { success: true, message: "Message sent successfully!" };
+    return { ok: true }; // Ab yeh Footer ki requirement puri karega
   } catch (error) {
     console.error("Contact error:", error);
-    return { success: false, message: "Failed to send message. Try again." };
+    return { error: "Failed to send message. Try again." };
   }
 }
